@@ -1,0 +1,21 @@
+﻿protocol_name: "RTOG_0813_Lung_SBRT"
+expected_fractions: 5
+expected_radiation_type: "PHOTON"
+mandatory_structures:
+  - "PTV"
+  - "SpinalCord"
+  - "Lung_Total"
+  - "Esophagus"
+dose_constraints:
+  - structure: "PTV"
+    metric: "D95"
+    operator: ">="
+    threshold_gy: 50.0
+  - structure: "SpinalCord"
+    metric: "D0.03cc"
+    operator: "<"
+    threshold_gy: 30.0
+  - structure: "Lung_Total"
+    metric: "V20Gy"
+    operator: "<"
+    threshold_percent: 10.0

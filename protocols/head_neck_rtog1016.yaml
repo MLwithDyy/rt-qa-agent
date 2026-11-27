@@ -1,0 +1,22 @@
+﻿protocol_name: "RTOG_1016_HeadNeck_IMRT"
+expected_fractions: 35
+expected_radiation_type: "PHOTON"
+mandatory_structures:
+  - "PTV"
+  - "SpinalCord"
+  - "Brainstem"
+  - "Parotid_L"
+  - "Parotid_R"
+dose_constraints:
+  - structure: "PTV"
+    metric: "D95"
+    operator: ">="
+    threshold_gy: 66.5
+  - structure: "SpinalCord"
+    metric: "D0.03cc"
+    operator: "<"
+    threshold_gy: 45.0
+  - structure: "Brainstem"
+    metric: "D0.03cc"
+    operator: "<"
+    threshold_gy: 54.0

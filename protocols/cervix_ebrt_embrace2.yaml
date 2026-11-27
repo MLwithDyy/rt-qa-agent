@@ -1,0 +1,21 @@
+﻿protocol_name: "EMBRACE_II_Cervix_EBRT"
+expected_fractions: 25
+expected_radiation_type: "PHOTON"
+mandatory_structures:
+  - "PTV"
+  - "Bladder"
+  - "Rectum"
+  - "Bowel_Bag"
+dose_constraints:
+  - structure: "PTV"
+    metric: "D95"
+    operator: ">="
+    threshold_gy: 42.75
+  - structure: "Bladder"
+    metric: "V40Gy"
+    operator: "<"
+    threshold_percent: 60.0
+  - structure: "Rectum"
+    metric: "V40Gy"
+    operator: "<"
+    threshold_percent: 50.0

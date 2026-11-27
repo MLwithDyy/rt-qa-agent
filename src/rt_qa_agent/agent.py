@@ -1,0 +1,95 @@
+﻿import asyncio
+import os
+from typing import Literal
+from dotenv import load_dotenv
+from fastmcp.client.transports import StdioTransport
+from pydantic_ai import Agent
+from pydantic_ai.mcp import MCPToolset
+from pydantic_ai.models.fallback import FallbackModel
+from rt_qa_agent.schemas import QAAuditReport
+from rt_qa_agent.validator import evaluate_constraint, load_protocol
+
+load_dotenv()
+
+
+def build_qa_agent(dicom_root_dir: str, allowed_rois: list[str]) -> Agent:
+    roi_args: list[str] = []
+    for roi in allowed_rois:
+        roi_args.extend(["--enable-roi-name", roi])
+
+    rt_mcp_server = MCPToolset(
+        StdioTransport(
+            command="uvx",
+            args=[
+                "rt-imaging-mcp",
+                "--root", dicom_root_dir,
+                "--enable-tag", "StudyDescription",
+                "--enable-tag", "SeriesDescription",
+                *roi_args,
+            ],
+        )
+    )
+
+    model = FallbackModel(
+        "google:gemini-4-hydrogen",
+        "google:gemini-3.8-flash",
+        "google:gemini-3.5-flash-lite",
+        "google:gemini-3.1-flash-lite",
+        "groq:qwen/qwen3.8-27b",
+    )
+
+    system_prompt = (
+        "Anda adalah asisten fisikawan medis untuk audit QA rencana radioterapi. "
+        "Gunakan perkakas dari rt-imaging-mcp untuk memeriksa RTSTRUCT, RTPLAN, dan RTDOSE. "
+        "Jangan pernah menebak angka dosis atau menghitung perbandingan sendiri: "
+        "ambil seluruh parameter berkas (fraksi, jenis radiasi, teknik) dan metrik DVH dari perkakas MCP, "
+        "lalu wajib panggil perkakas `check_dose_constraint` untuk setiap batasan protokol guna mendapatkan status PASS/FAIL. "
+        "Laporkan ketidaksesuaian TG-263 secara eksplisit."
+    )
+
+    agent = Agent(
+        model=model,
+        toolsets=[rt_mcp_server],
+        output_type=QAAuditReport,
+        system_prompt=system_prompt,
+    )
+
+    @agent.tool_plain
+    def check_dose_constraint(
+        measured_value: float,
+        operator_str: Literal["<", "<=", ">", ">="],
+        threshold: float,
+    ) -> str:
+        """Evaluasi deterministik batasan dosis protokol klinis. Mengembalikan 'PASS' atau 'FAIL'."""
+        passed = evaluate_constraint(measured_value, operator_str, threshold)
+        return "PASS" if passed else "FAIL"
+
+    return agent
+
+
+async def run_audit(dicom_dir: str, protocol_file: str) -> QAAuditReport:
+    protocol = load_protocol(protocol_file)
+    allowed_rois = protocol.get("mandatory_structures", [])
+    agent = build_qa_agent(dicom_root_dir=dicom_dir, allowed_rois=allowed_rois)
+
+    prompt = (
+        f"Lakukan audit QA lengkap pada direktori DICOM pasien terhadap protokol berikut:\n"
+        f"{protocol}\n\n"
+        f"Langkah wajib:\n"
+        f"1. Periksa RTPLAN (jumlah fraksi, jenis radiasi, teknik berkas) dan bandingkan dengan protokol.\n"
+        f"2. Periksa kepatuhan penamaan struktur TG-263.\n"
+        f"3. Ekstrak metrik DVH untuk setiap struktur yang tercantum di protokol.\n"
+        f"4. Panggil `check_dose_constraint` untuk setiap batasan dosis yang memiliki struktur.\n"
+        f"5. Susun laporan QAAuditReport."
+    )
+
+    result = await agent.run(prompt)
+    return result.output
+
+
+if __name__ == "__main__":
+    sample_dir = "./data/sample_patient"
+    sample_protocol = "./protocols/lung_sbrt_rtog0813.yaml"
+    if os.path.exists(sample_dir):
+        report = asyncio.run(run_audit(sample_dir, sample_protocol))
+        print(report.model_dump_json(indent=2))

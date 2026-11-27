@@ -1,0 +1,32 @@
+[project]
+name = "rt-qa-agent"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Mahdy", email = "mahdyfirmansyah@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "groq>=1.7.0",
+    "mcp>=2.3.0",
+    "pydantic>=2.14.4",
+    "pydantic-ai>=2.74.0",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+    "streamlit>=1.67.0",
+]
+
+[project.scripts]
+rt-qa-agent = "rt_qa_agent:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "numpy>=2.5.5",
+    "pydicom>=3.0.2",
+    "pytest>=9.2.0",
+]
