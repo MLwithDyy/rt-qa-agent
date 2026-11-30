@@ -6,11 +6,35 @@ from dotenv import load_dotenv
 from fastmcp.client.transports import StdioTransport
 from pydantic_ai import Agent
 from pydantic_ai.mcp import MCPToolset
+from pydantic_ai.models import infer_model
 from pydantic_ai.models.fallback import FallbackModel
 from rt_qa_agent.schemas import QAAuditReport
 from rt_qa_agent.validator import evaluate_constraint, load_protocol
 
 load_dotenv()
+
+
+def _resolve_models() -> list:
+    candidates = [
+        "google-gla:gemini-2.5-flash",
+        "google:gemini-2.5-flash",
+        "google-gla:gemini-2.0-flash",
+        "google:gemini-2.0-flash",
+    ]
+    if os.getenv("GROQ_API_KEY"):
+        candidates.append("groq:llama-3.3-70b-versatile")
+
+    resolved = []
+    errors = []
+    for name in candidates:
+        try:
+            resolved.append(infer_model(name))
+        except Exception as exc:
+            errors.append(f"{name} -> {exc}")
+
+    if not resolved:
+        raise RuntimeError("Tidak ada model LLM yang valid: " + " | ".join(errors))
+    return resolved
 
 
 def build_qa_agent(dicom_root_dir: str, allowed_rois: list[str]) -> Agent:
@@ -32,14 +56,8 @@ def build_qa_agent(dicom_root_dir: str, allowed_rois: list[str]) -> Agent:
         )
     )
 
-    models = [
-        "google-gla:gemini-2.5-flash",
-        "google-gla:gemini-2.0-flash",
-    ]
-    if os.getenv("GROQ_API_KEY"):
-        models.append("groq:llama-3.3-70b-versatile")
-
-    model = FallbackModel(*models)
+    resolved_models = _resolve_models()
+    model = FallbackModel(*resolved_models) if len(resolved_models) > 1 else resolved_models[0]
 
     system_prompt = (
         "Anda adalah asisten fisikawan medis untuk audit QA rencana radioterapi. "

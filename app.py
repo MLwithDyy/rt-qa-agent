@@ -1,4 +1,5 @@
 ﻿import asyncio
+import os
 import subprocess
 import sys
 import tempfile
@@ -6,12 +7,27 @@ import zipfile
 from pathlib import Path
 import pandas as pd
 import streamlit as st
+
+# Sinkronkan semua key dari st.secrets ke os.environ untuk Pydantic AI
+for k, v in st.secrets.items():
+    if isinstance(v, str) and k not in os.environ:
+        os.environ[k] = v
+
+if "GEMINI_API_KEY" in os.environ and "GOOGLE_API_KEY" not in os.environ:
+    os.environ["GOOGLE_API_KEY"] = os.environ["GEMINI_API_KEY"]
+elif "GOOGLE_API_KEY" in os.environ and "GEMINI_API_KEY" not in os.environ:
+    os.environ["GEMINI_API_KEY"] = os.environ["GOOGLE_API_KEY"]
+
 from rt_qa_agent.agent import run_audit
 from rt_qa_agent.schemas import QAAuditReport
 
 st.set_page_config(page_title="RT-QA Agent", layout="wide")
 st.title("Radiotherapy Plan QA Audit Agent")
 st.caption("Powered by `rt-imaging-mcp` (PyPI) & Deterministic Protocol Engine")
+
+if not os.getenv("GEMINI_API_KEY") and not os.getenv("GROQ_API_KEY"):
+    st.error("API Key belum ditemukan. Tambahkan `GEMINI_API_KEY = \"...\"` di Streamlit Cloud -> Settings -> Secrets.")
+    st.stop()
 
 protocol_files = sorted(Path("protocols").glob("*.yaml"))
 if not protocol_files:
