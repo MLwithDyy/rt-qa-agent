@@ -1,5 +1,6 @@
 ﻿import asyncio
 import os
+import sys
 from typing import Literal
 from dotenv import load_dotenv
 from fastmcp.client.transports import StdioTransport
@@ -19,9 +20,10 @@ def build_qa_agent(dicom_root_dir: str, allowed_rois: list[str]) -> Agent:
 
     rt_mcp_server = MCPToolset(
         StdioTransport(
-            command="uvx",
+            command=sys.executable,
             args=[
-                "rt-imaging-mcp",
+                "-m",
+                "rt_imaging_mcp",
                 "--root", dicom_root_dir,
                 "--enable-tag", "StudyDescription",
                 "--enable-tag", "SeriesDescription",
@@ -30,13 +32,14 @@ def build_qa_agent(dicom_root_dir: str, allowed_rois: list[str]) -> Agent:
         )
     )
 
-    model = FallbackModel(
-        "google:gemini-4-hydrogen",
-        "google:gemini-3.8-flash",
-        "google:gemini-3.5-flash-lite",
-        "google:gemini-3.1-flash-lite",
-        "groq:qwen/qwen3.8-27b",
-    )
+    models = [
+        "google-gla:gemini-2.5-flash",
+        "google-gla:gemini-2.0-flash",
+    ]
+    if os.getenv("GROQ_API_KEY"):
+        models.append("groq:llama-3.3-70b-versatile")
+
+    model = FallbackModel(*models)
 
     system_prompt = (
         "Anda adalah asisten fisikawan medis untuk audit QA rencana radioterapi. "

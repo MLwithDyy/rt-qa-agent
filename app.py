@@ -1,4 +1,6 @@
 ﻿import asyncio
+import subprocess
+import sys
 import tempfile
 import zipfile
 from pathlib import Path
@@ -15,6 +17,12 @@ protocol_files = sorted(Path("protocols").glob("*.yaml"))
 if not protocol_files:
     st.error("Tidak ada berkas protokol YAML di folder `protocols/`.")
     st.stop()
+
+
+def ensure_sample_data(target_dir: Path) -> None:
+    if not target_dir.exists() or not any(target_dir.glob("*.dcm")):
+        subprocess.run([sys.executable, "scripts/make_dummy_rt.py"], check=True)
+
 
 with st.sidebar:
     st.header("Konfigurasi Audit")
@@ -82,9 +90,7 @@ if run_btn:
     with st.spinner("Mengaudit berkas DICOM melalui `rt-imaging-mcp`..."):
         if data_source.startswith("Synthetic Demo"):
             target_dir = Path("data/sample_patient")
-            if not target_dir.exists():
-                st.error("Folder `data/sample_patient` belum ada. Jalankan `scripts/make_dummy_rt.py` dulu.")
-                st.stop()
+            ensure_sample_data(target_dir)
             report = asyncio.run(run_audit(str(target_dir), str(selected_protocol)))
             render_report(report)
         else:
