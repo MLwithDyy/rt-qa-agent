@@ -19,13 +19,13 @@ load_dotenv()
 
 def _resolve_models() -> list:
     candidates = [
-        "google-gla:gemini-2.5-flash",
-        "google:gemini-2.5-flash",
-        "google-gla:gemini-2.0-flash",
-        "google:gemini-2.0-flash",
+        "google:gemini-4-hydrogen",
+        "google:gemini-3.8-flash",
+        "google:gemini-3.5-flash-lite",
+        "google:gemini-3.1-flash-lite",
     ]
     if os.getenv("GROQ_API_KEY"):
-        candidates.append("groq:llama-3.3-70b-versatile")
+        candidates.append("groq:qwen/qwen3.8-27b")
 
     resolved = []
     errors = []
