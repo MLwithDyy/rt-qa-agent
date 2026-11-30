@@ -55,14 +55,19 @@ def _mcp_command_and_args(dicom_root_dir: str, allowed_rois: list[str]) -> tuple
 
     mcp_bin = shutil.which("rt-imaging-mcp")
     if mcp_bin:
-        cmd, full_args = mcp_bin, cli_args
+        cmd, full_args, probe_cmd = mcp_bin, cli_args, [mcp_bin, "--help"]
     else:
-        cmd, full_args = sys.executable, ["-m", "rt_imaging_mcp", *cli_args]
+        cmd, full_args, probe_cmd = (
+            sys.executable,
+            ["-m", "rt_imaging_mcp", *cli_args],
+            [sys.executable, "-m", "rt_imaging_mcp", "--help"],
+        )
 
-    # Cek cepat --help untuk menangkap error modul/CLI sebelum koneksi stdio
-    probe = subprocess.run([cmd, *full_args[:1], "--help"], capture_output=True, text=True)
+    probe = subprocess.run(probe_cmd, capture_output=True, text=True)
     if probe.returncode != 0:
-        raise RuntimeError(f"Gagal menjalankan MCP server ({cmd}): {probe.stderr.strip()}")
+        raise RuntimeError(
+            f"Gagal menjalankan MCP server ({' '.join(probe_cmd)}):\n{probe.stderr.strip() or probe.stdout.strip()}"
+        )
 
     return cmd, full_args
 

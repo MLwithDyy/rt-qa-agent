@@ -3,12 +3,12 @@ import os
 import subprocess
 import sys
 import tempfile
+import traceback
 import zipfile
 from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-# Sinkronkan semua key dari st.secrets ke os.environ untuk Pydantic AI
 for k, v in st.secrets.items():
     if isinstance(v, str) and k not in os.environ:
         os.environ[k] = v
@@ -104,17 +104,21 @@ def render_report(report: QAAuditReport) -> None:
 
 if run_btn:
     with st.spinner("Mengaudit berkas DICOM melalui `rt-imaging-mcp`..."):
-        if data_source.startswith("Synthetic Demo"):
-            target_dir = Path("data/sample_patient")
-            ensure_sample_data(target_dir)
-            report = asyncio.run(run_audit(str(target_dir), str(selected_protocol)))
-            render_report(report)
-        else:
-            if uploaded_zip is None:
-                st.warning("Unggah arsip ZIP berisi berkas DICOM terlebih dahulu.")
-                st.stop()
-            with tempfile.TemporaryDirectory() as tmpdir:
-                with zipfile.ZipFile(uploaded_zip, "r") as zf:
-                    zf.extractall(tmpdir)
-                report = asyncio.run(run_audit(tmpdir, str(selected_protocol)))
+        try:
+            if data_source.startswith("Synthetic Demo"):
+                target_dir = Path("data/sample_patient")
+                ensure_sample_data(target_dir)
+                report = asyncio.run(run_audit(str(target_dir), str(selected_protocol)))
                 render_report(report)
+            else:
+                if uploaded_zip is None:
+                    st.warning("Unggah arsip ZIP berisi berkas DICOM terlebih dahulu.")
+                    st.stop()
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    with zipfile.ZipFile(uploaded_zip, "r") as zf:
+                        zf.extractall(tmpdir)
+                    report = asyncio.run(run_audit(tmpdir, str(selected_protocol)))
+                    render_report(report)
+        except Exception as exc:
+            st.error(f"Audit gagal dijalankan: {exc}")
+            st.code(traceback.format_exc())
