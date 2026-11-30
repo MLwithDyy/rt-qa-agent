@@ -1,6 +1,9 @@
 ﻿import asyncio
 import os
+import shutil
+import subprocess
 import sys
+from pathlib import Path
 from typing import Literal
 from dotenv import load_dotenv
 from fastmcp.client.transports import StdioTransport
@@ -37,24 +40,36 @@ def _resolve_models() -> list:
     return resolved
 
 
-def build_qa_agent(dicom_root_dir: str, allowed_rois: list[str]) -> Agent:
+def _mcp_command_and_args(dicom_root_dir: str, allowed_rois: list[str]) -> tuple[str, list[str]]:
+    abs_root = str(Path(dicom_root_dir).resolve())
     roi_args: list[str] = []
     for roi in allowed_rois:
         roi_args.extend(["--enable-roi-name", roi])
 
-    rt_mcp_server = MCPToolset(
-        StdioTransport(
-            command=sys.executable,
-            args=[
-                "-m",
-                "rt_imaging_mcp",
-                "--root", dicom_root_dir,
-                "--enable-tag", "StudyDescription",
-                "--enable-tag", "SeriesDescription",
-                *roi_args,
-            ],
-        )
-    )
+    cli_args = [
+        "--root", abs_root,
+        "--enable-tag", "StudyDescription",
+        "--enable-tag", "SeriesDescription",
+        *roi_args,
+    ]
+
+    mcp_bin = shutil.which("rt-imaging-mcp")
+    if mcp_bin:
+        cmd, full_args = mcp_bin, cli_args
+    else:
+        cmd, full_args = sys.executable, ["-m", "rt_imaging_mcp", *cli_args]
+
+    # Cek cepat --help untuk menangkap error modul/CLI sebelum koneksi stdio
+    probe = subprocess.run([cmd, *full_args[:1], "--help"], capture_output=True, text=True)
+    if probe.returncode != 0:
+        raise RuntimeError(f"Gagal menjalankan MCP server ({cmd}): {probe.stderr.strip()}")
+
+    return cmd, full_args
+
+
+def build_qa_agent(dicom_root_dir: str, allowed_rois: list[str]) -> Agent:
+    cmd, full_args = _mcp_command_and_args(dicom_root_dir, allowed_rois)
+    rt_mcp_server = MCPToolset(StdioTransport(command=cmd, args=full_args))
 
     resolved_models = _resolve_models()
     model = FallbackModel(*resolved_models) if len(resolved_models) > 1 else resolved_models[0]
