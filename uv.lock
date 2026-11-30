@@ -1144,6 +1144,20 @@ wheels = [
 ]
 
 [[package]]
+name = "nibabel"
+version = "5.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "packaging" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e6/6c/73efb70c49d889a166bca4b100b85ac4b9873057e60dc7bd7c9d84e83bdd/nibabel-5.5.0.tar.gz", hash = "sha256:e45480281866dc2a804483d8a1434bfda3b43d2765c21531a0b9965a0dcbc985", size = 4691936, upload-time = "2026-11-09T14:14:58.4Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/96/6e/f1702e042fa5ab28cfb5822578afd320ed0cf9f25959cb778be865e3a819/nibabel-5.5.0-py3-none-any.whl", hash = "sha256:2be7f9a33750a1af7983d5d067bac96cde4e954ea509a6a8ecd2a16d7a8f4c03", size = 3308048, upload-time = "2026-11-09T14:14:56.302Z" },
+]
+
+[[package]]
 name = "numpy"
 version = "2.5.5"
 source = { registry = "https://pypi.org/simple" }
@@ -2357,6 +2371,20 @@ wheels = [
 ]
 
 [[package]]
+name = "rt-imaging-mcp"
+version = "0.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "mcp" },
+    { name = "nibabel" },
+    { name = "pydicom" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7f/07/318f64edfd230debd25a1681e3ce92b52ec2d65c852d37d76830f83d5e16/rt_imaging_mcp-0.1.1.tar.gz", hash = "sha256:52839c0f2a7a7b718472b81afee6f238430deec2b736600107745ff95d204e02", size = 193047, upload-time = "2026-11-22T11:45:17.32Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0b/8a/3b922bab795f8b5ea07d82b273d7c3afd4cab78c638ea5cccd8f42148f6a/rt_imaging_mcp-0.1.1-py3-none-any.whl", hash = "sha256:11414e744f229cce037fd4c42746275bf12cfcab279300db66428781344c50fa", size = 40646, upload-time = "2026-11-22T11:45:15.993Z" },
+]
+
+[[package]]
 name = "rt-qa-agent"
 version = "0.1.0"
 source = { editable = "." }
@@ -2367,6 +2395,7 @@ dependencies = [
     { name = "pydantic-ai" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
+    { name = "rt-imaging-mcp" },
     { name = "streamlit" },
 ]
 
@@ -2385,6 +2414,7 @@ requires-dist = [
     { name = "pydantic-ai", specifier = ">=2.74.0" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "pyyaml", specifier = ">=6.0.4" },
+    { name = "rt-imaging-mcp", specifier = ">=0.1.1" },
     { name = "streamlit", specifier = ">=1.67.0" },
 ]
 
