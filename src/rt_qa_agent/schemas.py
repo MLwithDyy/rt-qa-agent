@@ -18,6 +18,21 @@ class ConstraintResult(BaseModel):
     status: Literal["PASS", "FAIL", "MISSING_STRUCTURE"]
 
 
+class RadiomicsSummary(BaseModel):
+    structure: str = Field(description="Nama struktur standar TG-263")
+    voxel_count: int
+    volume_cm3: float
+    mean_hu: float = Field(description="Rata-rata intensitas HU (first_order.mean)")
+    entropy: float = Field(description="Entropi intensitas (first_order.entropy)")
+    glcm_contrast: float = Field(description="Kontras tekstur 3D (glcm.contrast)")
+    glrlm_short_runs_emphasis: float = Field(
+        description="Penekanan run pendek 3D (glrlm.short_runs_emphasis)"
+    )
+    tissue_sanity_note: str = Field(
+        description="Evaluasi singkat kewajaran densitas HU dan heterogenitas jaringan"
+    )
+
+
 class QAAuditReport(BaseModel):
     patient_id_hash: str = Field(description="Hash anonim pasien (PHI-safe)")
     protocol_name: str
@@ -25,5 +40,6 @@ class QAAuditReport(BaseModel):
     tg263_compliance: bool = Field(description="True jika semua nama struktur sesuai TG-263")
     non_standard_structures: list[str] = Field(default_factory=list)
     constraint_results: list[ConstraintResult]
+    radiomics_results: list[RadiomicsSummary] = Field(default_factory=list)
     overall_status: Literal["PASS", "WARNING", "FAIL"]
     clinical_summary: str = Field(description="Ringkasan teknis singkat untuk fisikawan medis")

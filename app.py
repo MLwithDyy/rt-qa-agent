@@ -6,12 +6,19 @@ import tempfile
 import traceback
 import zipfile
 from pathlib import Path
+
 import pandas as pd
 import streamlit as st
+from dotenv import load_dotenv
 
-for k, v in st.secrets.items():
-    if isinstance(v, str) and k not in os.environ:
-        os.environ[k] = v
+load_dotenv()
+
+try:
+    for k, v in st.secrets.items():
+        if isinstance(v, str) and k not in os.environ:
+            os.environ[k] = v
+except Exception:
+    pass
 
 if "GEMINI_API_KEY" in os.environ and "GOOGLE_API_KEY" not in os.environ:
     os.environ["GOOGLE_API_KEY"] = os.environ["GEMINI_API_KEY"]
@@ -53,7 +60,10 @@ with st.sidebar:
     )
     uploaded_zip = None
     if data_source == "Unggah Arsip ZIP DICOM":
-        uploaded_zip = st.file_uploader("Unggah berkas .zip (RTSTRUCT, RTPLAN, RTDOSE)", type=["zip"])
+        uploaded_zip = st.file_uploader(
+            "Unggah berkas .zip (RTSTRUCT, RTPLAN, RTDOSE, + opsional seri CT)",
+            type=["zip"],
+        )
 
     run_btn = st.button("Jalankan Audit QA", type="primary", use_container_width=True)
 
@@ -91,7 +101,14 @@ def render_report(report: QAAuditReport) -> None:
 
     st.dataframe(df.style.map(_color_status, subset=["status"]), use_container_width=True, hide_index=True)
 
-    st.subheader("4. Ringkasan Klinis")
+    st.subheader("4. Karakterisasi Jaringan & Tekstur 3D (`Radiomics IBSI`)")
+    if report.radiomics_results:
+        rad_df = pd.DataFrame([r.model_dump() for r in report.radiomics_results])
+        st.dataframe(rad_df, use_container_width=True, hide_index=True)
+    else:
+        st.info("Seri citra 3D (CT/NIfTI) tidak disertakan; ekstraksi radiomics dilewati.")
+
+    st.subheader("5. Ringkasan Klinis")
     st.info(report.clinical_summary)
 
     st.download_button(

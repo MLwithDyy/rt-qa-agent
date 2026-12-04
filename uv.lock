@@ -2372,16 +2372,17 @@ wheels = [
 
 [[package]]
 name = "rt-imaging-mcp"
-version = "0.1.1"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "mcp" },
     { name = "nibabel" },
+    { name = "numpy" },
     { name = "pydicom" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7f/07/318f64edfd230debd25a1681e3ce92b52ec2d65c852d37d76830f83d5e16/rt_imaging_mcp-0.1.1.tar.gz", hash = "sha256:52839c0f2a7a7b718472b81afee6f238430deec2b736600107745ff95d204e02", size = 193047, upload-time = "2026-11-22T11:45:17.32Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/64/a7cf9c31adb21c52df485680d271a841625fd61f31353ad714dd471971a4/rt_imaging_mcp-0.2.0.tar.gz", hash = "sha256:b7bb0bae2f85f865b457e35cd2d936e71922a97189952b7028baab75647ccd2b", size = 211662, upload-time = "2026-12-04T16:53:55.585Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0b/8a/3b922bab795f8b5ea07d82b273d7c3afd4cab78c638ea5cccd8f42148f6a/rt_imaging_mcp-0.1.1-py3-none-any.whl", hash = "sha256:11414e744f229cce037fd4c42746275bf12cfcab279300db66428781344c50fa", size = 40646, upload-time = "2026-11-22T11:45:15.993Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/6f/53924c793f964bc4c902e5947c3bb97fff9354a28a9d864763fd7e38ef31/rt_imaging_mcp-0.2.0-py3-none-any.whl", hash = "sha256:eedcd90669e251946b01bae077fd8f03c5bc8354f3156b79aa8187bf72b68a1e", size = 50540, upload-time = "2026-12-04T16:53:54.59Z" },
 ]
 
 [[package]]
@@ -2414,7 +2415,7 @@ requires-dist = [
     { name = "pydantic-ai", specifier = ">=2.74.0" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "pyyaml", specifier = ">=6.0.4" },
-    { name = "rt-imaging-mcp", specifier = ">=0.1.1" },
+    { name = "rt-imaging-mcp", specifier = ">=0.2.0" },
     { name = "streamlit", specifier = ">=1.67.0" },
 ]
 

@@ -14,7 +14,7 @@ dependencies = [
     "pydantic-ai>=2.74.0",
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.4",
-    "rt-imaging-mcp>=0.1.1",
+    "rt-imaging-mcp>=0.2.0",
     "streamlit>=1.67.0",
 ]
 

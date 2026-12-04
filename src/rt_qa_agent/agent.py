@@ -81,10 +81,12 @@ def build_qa_agent(dicom_root_dir: str, allowed_rois: list[str]) -> Agent:
 
     system_prompt = (
         "Anda adalah asisten fisikawan medis untuk audit QA rencana radioterapi. "
-        "Gunakan perkakas dari rt-imaging-mcp untuk memeriksa RTSTRUCT, RTPLAN, dan RTDOSE. "
-        "Jangan pernah menebak angka dosis atau menghitung perbandingan sendiri: "
-        "ambil seluruh parameter berkas (fraksi, jenis radiasi, teknik) dan metrik DVH dari perkakas MCP, "
-        "lalu wajib panggil perkakas `check_dose_constraint` untuk setiap batasan protokol guna mendapatkan status PASS/FAIL. "
+        "Gunakan perkakas dari rt-imaging-mcp untuk memeriksa RTSTRUCT, RTPLAN, RTDOSE, serta seri CT/NIfTI jika tersedia. "
+        "Jangan pernah menebak angka dosis, volume, atau fitur tekstur sendiri: "
+        "ambil seluruh parameter berkas dan metrik DVH dari perkakas MCP, lalu wajib panggil `check_dose_constraint` "
+        "untuk setiap batasan protokol guna mendapatkan status PASS/FAIL. "
+        "Jika seri citra 3D (CT DICOM atau NIfTI) tersedia di direktori, panggil `radiomics_extract_features` "
+        "(dengan `bin_width=25.0`) pada struktur wajib untuk memverifikasi kewajaran densitas HU dan heterogenitas tekstur. "
         "Laporkan ketidaksesuaian TG-263 secara eksplisit."
     )
 
@@ -117,11 +119,14 @@ async def run_audit(dicom_dir: str, protocol_file: str) -> QAAuditReport:
         f"Lakukan audit QA lengkap pada direktori DICOM pasien terhadap protokol berikut:\n"
         f"{protocol}\n\n"
         f"Langkah wajib:\n"
-        f"1. Periksa RTPLAN (jumlah fraksi, jenis radiasi, teknik berkas) dan bandingkan dengan protokol.\n"
-        f"2. Periksa kepatuhan penamaan struktur TG-263.\n"
-        f"3. Ekstrak metrik DVH untuk setiap struktur yang tercantum di protokol.\n"
-        f"4. Panggil `check_dose_constraint` untuk setiap batasan dosis yang memiliki struktur.\n"
-        f"5. Susun laporan QAAuditReport."
+        f"1. Pindai direktori dengan `dicom_scan_directory` untuk mengidentifikasi seri CT (jika ada) dan objek RT.\n"
+        f"2. Periksa RTPLAN (jumlah fraksi, jenis radiasi, teknik berkas) dan bandingkan dengan protokol.\n"
+        f"3. Periksa kepatuhan penamaan struktur TG-263.\n"
+        f"4. Ekstrak metrik DVH untuk setiap struktur yang tercantum di protokol.\n"
+        f"5. Panggil `check_dose_constraint` untuk setiap batasan dosis yang memiliki struktur.\n"
+        f"6. Jika seri CT 3D atau berkas NIfTI ditemukan, panggil `radiomics_extract_features` (`bin_width=25.0`) "
+        f"untuk struktur wajib yang tersedia guna mengisi `radiomics_results`; jika tidak ada citra 3D, biarkan kosong.\n"
+        f"7. Susun laporan QAAuditReport."
     )
 
     result = await agent.run(prompt)
