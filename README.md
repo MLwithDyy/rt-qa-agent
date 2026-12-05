@@ -91,7 +91,7 @@ uv run python scripts/make_dummy_rt.py
 
 **CLI Mode:**
 ```bash
-uv run python src/rt_qa_agent/agent.py
+uv run rt-qa-agent --dicom-dir data/sample_patient --protocol protocols/lung_sbrt_rtog0813.yaml
 ```
 
 **Streamlit Dashboard:**
@@ -101,6 +101,8 @@ uv run streamlit run app.py
 *(In the Streamlit UI, you can either run the synthetic demo or upload a `.zip` archive containing `RTSTRUCT`, `RTPLAN`, `RTDOSE`, and optionally a 3D CT series or NIfTI volume.)*
 
 ## Example Audit Output
+
+> **Note:** The sample output below includes `radiomics_results` from a dataset containing a 3D CT series; running the RT-only synthetic quickstart returns `"radiomics_results": []`.
 
 ```json
 {

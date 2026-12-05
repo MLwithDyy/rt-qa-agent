@@ -1,5 +1,5 @@
 ﻿from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class PlanCheckResult(BaseModel):
@@ -43,3 +43,20 @@ class QAAuditReport(BaseModel):
     radiomics_results: list[RadiomicsSummary] = Field(default_factory=list)
     overall_status: Literal["PASS", "WARNING", "FAIL"]
     clinical_summary: str = Field(description="Ringkasan teknis singkat untuk fisikawan medis")
+
+    @model_validator(mode="after")
+    def enforce_deterministic_verdict(self) -> "QAAuditReport":
+        self.plan_check.fractions_match = (
+            self.plan_check.fractions_planned == self.plan_check.fractions_expected
+        )
+        if self.non_standard_structures:
+            self.tg263_compliance = False
+
+        statuses = {c.status for c in self.constraint_results}
+        if "FAIL" in statuses or not self.plan_check.fractions_match:
+            self.overall_status = "FAIL"
+        elif "MISSING_STRUCTURE" in statuses or not self.tg263_compliance:
+            self.overall_status = "WARNING"
+        else:
+            self.overall_status = "PASS"
+        return self

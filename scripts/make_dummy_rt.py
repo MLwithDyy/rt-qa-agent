@@ -75,7 +75,7 @@ def create_rtstruct() -> Path:
         ds.ROIContourSequence.append(rc)
 
     path = OUT_DIR / "RTSTRUCT.dcm"
-    ds.save_as(path, write_like_original=False)
+    ds.save_as(path, enforce_file_format=True)
     return path
 
 
@@ -98,7 +98,7 @@ def create_rtplan() -> Path:
     ds.BeamSequence = [beam]
 
     path = OUT_DIR / "RTPLAN.dcm"
-    ds.save_as(path, write_like_original=False)
+    ds.save_as(path, enforce_file_format=True)
     return path
 
 
@@ -133,7 +133,7 @@ def create_rtdose() -> Path:
     ds.PixelData = grid.tobytes()
 
     path = OUT_DIR / "RTDOSE.dcm"
-    ds.save_as(path, write_like_original=False)
+    ds.save_as(path, enforce_file_format=True)
     return path
 
 

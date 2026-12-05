@@ -11,6 +11,7 @@ from pydantic_ai import Agent
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.models import infer_model
 from pydantic_ai.models.fallback import FallbackModel
+from pydantic_ai.usage import UsageLimits
 from rt_qa_agent.schemas import QAAuditReport
 from rt_qa_agent.validator import evaluate_constraint, load_protocol
 
@@ -110,7 +111,7 @@ def build_qa_agent(dicom_root_dir: str, allowed_rois: list[str]) -> Agent:
     return agent
 
 
-async def run_audit(dicom_dir: str, protocol_file: str) -> QAAuditReport:
+async def run_audit(dicom_dir: str, protocol_file: str, timeout_sec: float = 90.0) -> QAAuditReport:
     protocol = load_protocol(protocol_file)
     allowed_rois = protocol.get("mandatory_structures", [])
     agent = build_qa_agent(dicom_root_dir=dicom_dir, allowed_rois=allowed_rois)
@@ -129,7 +130,10 @@ async def run_audit(dicom_dir: str, protocol_file: str) -> QAAuditReport:
         f"7. Susun laporan QAAuditReport."
     )
 
-    result = await agent.run(prompt)
+    result = await asyncio.wait_for(
+        agent.run(prompt, usage_limits=UsageLimits(request_limit=15, tool_calls_limit=25)),
+        timeout=timeout_sec,
+    )
     return result.output
 
 
